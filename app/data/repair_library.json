@@ -1,0 +1,20 @@
+{
+  "_note": "Repair library: verified procedures saved automatically when a job is completed. Repeat issues for the same make, model and transmission are served from here first, without a fresh manual lookup.",
+  "entries": [
+    {
+      "key": "maruti suzuki|swift|manual 5-speed|clutch",
+      "vehicle": "Maruti Suzuki Swift (manual 5-speed)",
+      "issue": "Clutch pedal free play check and adjustment",
+      "symptoms": ["clutch hard", "clutch slipping", "clutch free play", "clutch pedal high"],
+      "procedure_id": "SWIFT-MT5-CLUTCH-FREEPLAY",
+      "times_verified": 3,
+      "last_verified": "2026-12-02",
+      "notes": ["Most cars needed only cable adjustment, not a new clutch plate"],
+      "steps": [
+        {"n": 1, "title": "Measure free play", "instruction": "Press the clutch pedal by hand until you feel resistance and measure how far it moved.", "tool": "Steel rule", "check": "Free play 5 to 15 mm (demo value)"},
+        {"n": 2, "title": "Adjust if needed", "instruction": "Loosen the lock nut on the clutch cable at the gearbox end and turn the adjuster until free play is in range, then tighten the lock nut.", "tool": "12 mm spanner (demo value)"},
+        {"n": 3, "title": "Test", "instruction": "Start the engine and check that all gears engage with the clutch pressed and the clutch does not slip under load.", "tool": "none"}
+      ]
+    }
+  ]
+}

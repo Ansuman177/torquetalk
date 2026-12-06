@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1729">
+  <title>TorqueTalk – voice guide for mechanics</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">⚙</span> TorqueTalk</div>
+    <div class="pill" id="status">Offline</div>
+  </header>
+
+  <main>
+    <section class="vehicle" id="vehicle">
+      <span class="label">Vehicle</span>
+      <span id="vehicleText">Say the make, model, year, fuel and transmission</span>
+    </section>
+
+    <section class="step card" id="stepCard">
+      <div class="step-top">
+        <span class="step-no" id="stepNo">Ready</span>
+        <span class="source" id="source" hidden></span>
+      </div>
+      <div class="step-title" id="stepTitle">Tap Start, put on your headphone and talk.</div>
+      <div class="step-meta">
+        <div><span class="k">Tool</span> <span id="stepTool">–</span></div>
+        <div><span class="k">Check</span> <span id="stepCheck">–</span></div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <button id="startBtn" class="big">▶ Start</button>
+      <button id="photoBtn" class="mid" disabled>📷 Photo</button>
+      <button id="muteBtn" class="mid" disabled>🎙 Mic on</button>
+    </section>
+
+    <div class="agentstate" id="agentState"></div>
+
+    <section class="card transcript" id="transcript" aria-live="polite"></section>
+
+    <form class="typebox" id="typeForm" autocomplete="off">
+      <input id="typeInput" placeholder="Or type here (e.g. Swift 2019 petrol manual, 2nd gear atak raha hai)">
+      <button>Send</button>
+    </form>
+
+    <details class="card jobcard" id="jobDetails" open>
+      <summary>Job card <span id="jobId"></span> <span class="badge" id="jobStatus"></span></summary>
+      <div id="jobBody"></div>
+    </details>
+
+    <footer class="links">
+      <a href="/supervisor" target="_blank">Senior / supervisor view</a> ·
+      <a href="/library" target="_blank">Repair library</a>
+    </footer>
+  </main>
+
+  <div class="camera" id="camera" hidden>
+    <video id="camVideo" playsinline muted autoplay></video>
+    <div class="cam-prompt" id="camPrompt"></div>
+    <div class="countdown" id="countdown"></div>
+    <div class="cam-buttons">
+      <button id="snapBtn" class="big">Capture now</button>
+      <button id="camCancel" class="mid">Cancel</button>
+    </div>
+  </div>
+  <canvas id="canvas" hidden></canvas>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

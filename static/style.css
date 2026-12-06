@@ -1,0 +1,69 @@
+[hidden] { display: none !important; }
+html { background: #0f1729; }
+:root {
+  --bg: #0f1729; --card: #1a2440; --card2: #222e50; --text: #f2f5fb; --muted: #9aa6c3;
+  --amber: #f5a524; --blue: #5b9bff; --green: #3ccf7f; --red: #ff6b6b; --line: #2d3a62;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 12px 14px 40px; }
+.top { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #0b1222; border-bottom: 1px solid var(--line); }
+.brand { font-weight: 700; font-size: 20px; letter-spacing: .3px; }
+.logo { color: var(--amber); }
+.pill { font-size: 13px; padding: 4px 10px; border-radius: 99px; background: var(--card2); color: var(--muted); }
+.pill.live { background: rgba(60,207,127,.15); color: var(--green); }
+.pill.demo { background: rgba(245,165,36,.15); color: var(--amber); }
+.card { background: var(--card); border-radius: 16px; padding: 14px 16px; margin: 12px 0; }
+.vehicle { display: flex; gap: 10px; align-items: baseline; padding: 6px 2px; color: var(--muted); font-size: 15px; }
+.vehicle .label { text-transform: uppercase; font-size: 11px; letter-spacing: 1px; color: var(--amber); }
+.vehicle.set #vehicleText { color: var(--text); font-weight: 600; }
+.step { border: 2px solid var(--line); }
+.step.active { border-color: var(--amber); }
+.step-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.step-no { color: var(--amber); font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: .8px; }
+.source { font-size: 12px; padding: 3px 8px; border-radius: 8px; background: var(--card2); color: var(--muted); text-align: right; }
+.source.library { background: rgba(245,165,36,.15); color: var(--amber); }
+.source.manual { background: rgba(91,155,255,.15); color: var(--blue); }
+.step-title { font-size: 26px; font-weight: 700; margin: 6px 0 10px; line-height: 1.2; }
+.step-meta { display: grid; gap: 4px; font-size: 16px; }
+.k { display: inline-block; min-width: 54px; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .6px; }
+.controls { display: flex; gap: 10px; }
+button { font: inherit; color: var(--text); background: var(--card2); border: 0; border-radius: 14px; padding: 12px 14px; cursor: pointer; }
+button:disabled { opacity: .45; }
+button.big { flex: 1.4; background: var(--amber); color: #1b1300; font-weight: 800; font-size: 20px; padding: 16px; }
+button.big.stop { background: var(--red); color: #fff; }
+button.mid { flex: 1; }
+.agentstate { min-height: 22px; margin: 8px 2px 0; font-size: 14px; color: var(--muted); }
+.agentstate .tool { display: inline-block; margin: 2px 4px 2px 0; padding: 2px 8px; border-radius: 8px; background: rgba(91,155,255,.15); color: var(--blue); font-size: 12px; }
+.transcript { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.transcript:empty::before { content: "Conversation will appear here"; color: var(--muted); font-size: 14px; }
+.msg { max-width: 88%; padding: 8px 12px; border-radius: 14px; font-size: 16px; }
+.msg.user { align-self: flex-start; background: var(--card2); }
+.msg.agent { align-self: flex-end; background: rgba(91,155,255,.18); }
+.msg .who { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+.typebox { display: flex; gap: 8px; }
+.typebox input { flex: 1; font: inherit; font-size: 15px; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.jobcard summary { font-weight: 700; cursor: pointer; }
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 8px; background: var(--card2); color: var(--muted); margin-left: 6px; }
+.badge.completed { background: rgba(60,207,127,.15); color: var(--green); }
+.jobsec { margin-top: 12px; }
+.jobsec h4 { margin: 0 0 4px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; }
+.jobsec ul { margin: 0; padding-left: 18px; font-size: 15px; }
+.sev-warning { color: var(--amber); } .sev-critical { color: var(--red); }
+.appr { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--card2); padding: 8px 10px; border-radius: 10px; margin: 4px 0; font-size: 15px; }
+.appr button { padding: 6px 12px; background: var(--green); color: #032; font-weight: 700; }
+.st-pending { color: var(--amber); } .st-approved { color: var(--green); } .st-rejected { color: var(--red); }
+.log { font-size: 13px; color: var(--muted); }
+.links { text-align: center; font-size: 14px; color: var(--muted); margin-top: 18px; }
+.links a { color: var(--blue); }
+.camera { position: fixed; inset: 0; background: #000; z-index: 20; display: flex; flex-direction: column; }
+.camera video { flex: 1; width: 100%; object-fit: cover; }
+.cam-prompt { position: absolute; top: 16px; left: 16px; right: 16px; background: rgba(0,0,0,.6); padding: 10px 14px; border-radius: 12px; font-size: 18px; font-weight: 600; }
+.countdown { position: absolute; top: 40%; left: 0; right: 0; text-align: center; font-size: 96px; font-weight: 800; color: var(--amber); text-shadow: 0 4px 20px #000; }
+.cam-buttons { display: flex; gap: 10px; padding: 12px; background: #000; }
+.flash { animation: flash .4s; } @keyframes flash { from { background: #fff; } }
+/* supervisor + library pages */
+.wide { max-width: 980px; }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+h1 { font-size: 22px; margin: 16px 0 4px; } .sub { color: var(--muted); margin: 0 0 12px; font-size: 15px; }
+.lib-steps { font-size: 14px; color: var(--muted); padding-left: 18px; }

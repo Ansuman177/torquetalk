@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TorqueTalk – Repair library</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top"><div class="brand"><span class="logo">⚙</span> TorqueTalk · Repair library</div><a class="pill" href="/supervisor">Senior view</a></header>
+  <main class="wide">
+    <h1>Verified repair procedures</h1>
+    <p class="sub">Every completed job is saved here by make, model, transmission and issue. When the same issue comes up again, the agent serves these verified steps first instead of a fresh manual lookup, so repeat jobs get faster and cheaper.</p>
+    <div class="grid" id="lib"></div>
+  </main>
+  <script>
+    const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    fetch("/api/library").then((r) => r.json()).then((lib) => {
+      document.getElementById("lib").innerHTML = lib.entries.map((e) => `<div class="card">
+        <b>${esc(e.issue)}</b><br><small class="log">${esc(e.vehicle)}</small>
+        <div class="jobsec"><span class="badge completed">Verified ${e.times_verified}×</span> <span class="badge">Last ${esc(e.last_verified)}</span></div>
+        ${e.notes && e.notes.length ? `<div class="jobsec"><h4>Workshop notes</h4><ul>${e.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>` : ""}
+        <div class="jobsec"><h4>${e.steps.length} steps</h4><ol class="lib-steps">${e.steps.map((s) => `<li>${esc(s.title)}</li>`).join("")}</ol></div></div>`).join("");
+    });
+  </script>
+</body>
+</html>

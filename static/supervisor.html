@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TorqueTalk – Senior view</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top"><div class="brand"><span class="logo">⚙</span> TorqueTalk · Senior view</div><a class="pill" href="/library">Repair library</a></header>
+  <main class="wide">
+    <h1>Live job cards</h1>
+    <p class="sub">Approve part replacements and claims requested by the agent. Updates every 2 seconds.</p>
+    <div class="grid" id="jobs"></div>
+  </main>
+  <script>
+    const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    async function decide(job_id, approval_id, approved) {
+      await fetch("/api/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ job_id, approval_id, approved }) });
+      load();
+    }
+    async function load() {
+      const jobs = await (await fetch("/api/jobs")).json();
+      document.getElementById("jobs").innerHTML = jobs.length ? jobs.map((j) => {
+        const v = j.vehicle ? [j.vehicle.make, j.vehicle.model, j.vehicle.year, j.vehicle.transmission].filter(Boolean).join(" ") : "Vehicle not set";
+        const cur = j.current_step ? `Step ${j.current_step.n}${j.current_step.total ? "/" + j.current_step.total : ""}: ${esc(j.current_step.title)}` : "Not started";
+        const appr = j.approvals.map((a) => `<div class="appr"><span>${esc(a.item)}<br><small>${esc(a.reason)}</small><br><small class="st-${a.status}">${a.status}</small></span>
+          ${a.status === "pending" ? `<span><button onclick="decide('${j.id}','${a.id}',true)">Approve</button> <button style="background:#ff6b6b;color:#fff" onclick="decide('${j.id}','${a.id}',false)">Reject</button></span>` : ""}</div>`).join("");
+        const finds = j.findings.map((f) => `<li class="sev-${f.severity}">${esc(f.text)}</li>`).join("");
+        return `<div class="card"><b>#${j.id}</b> <span class="badge ${j.status}">${j.status}</span><br>${esc(v)}
+          <div class="jobsec"><h4>Procedure</h4>${esc(j.procedure || "–")}<br><small class="log">${esc(j.source || "")}</small></div>
+          <div class="jobsec"><h4>Current</h4>${cur}</div>
+          ${finds ? `<div class="jobsec"><h4>Findings</h4><ul>${finds}</ul></div>` : ""}
+          ${appr ? `<div class="jobsec"><h4>Approvals</h4>${appr}</div>` : ""}</div>`;
+      }).join("") : `<p class="sub">No jobs yet. Start a session on the mechanic's phone.</p>`;
+    }
+    load(); setInterval(load, 2000);
+  </script>
+</body>
+</html>
