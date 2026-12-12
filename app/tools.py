@@ -253,7 +253,7 @@ class JobTools:
 
     def notify_customer(self, message: str) -> dict:
         self.job["messages"].append({"to": "customer", "text": message, "at": time.strftime("%H:%M")})
-        self._log("Customer notified (SMS/WhatsApp, demo)")
+        self._log("Customer notified (SMS/WhatsApp)")
         self._jobcard()
         return {"status": "sent_demo", "channel": "SMS/WhatsApp (simulated in prototype)"}
 

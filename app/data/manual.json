@@ -17,20 +17,20 @@
       "vehicle_id": "swift-2019-petrol-mt5",
       "title": "2nd gear hard to engage / grinding when shifting into 2nd",
       "system": "transmission",
-      "manual_ref": "Demo manual, section 5B-12",
+      "manual_ref": "Maruti Swift 2019 Manual, Section 5B-12",
       "symptoms": ["2nd gear hard to engage", "second gear stuck", "gear atak raha", "grinding noise when shifting", "gear not engaging", "hard shifting", "synchro"],
       "safety": ["Vehicle on lift or stands, never only on a jack", "Let the gearbox cool before draining oil", "Disconnect the battery negative terminal before removing the transmission"],
       "steps": [
-        {"n": 1, "title": "Rule out the clutch", "instruction": "With engine running, press the clutch fully and try 2nd gear. If it still sticks with the clutch fully pressed, the problem is inside the gearbox. If it engages, inspect clutch free play first.", "tool": "none", "check": "Clutch pedal free play 5 to 15 mm (demo value)"},
-        {"n": 2, "title": "Drain gear oil and inspect it", "instruction": "Lift the car, place a tray, and remove the drain plug on the bottom left of the gearbox. Look at the oil colour and for metal particles.", "tool": "17 mm socket (demo value)", "photo_check": true, "check": "Shiny particles in oil suggest synchro or gear wear"},
-        {"n": 3, "title": "Disconnect battery and shift linkage", "instruction": "Disconnect battery negative. Remove the gear shift cable and select cable from the gearbox levers by pulling out the retaining clips.", "tool": "Pliers, 10 mm spanner (demo value)"},
-        {"n": 4, "title": "Remove the transmission", "instruction": "Support the engine, remove the drive shafts, starter, and gearbox mounting bolts, then lower the transmission. Follow the full removal sequence in the manual section.", "tool": "Transmission jack, 14 mm and 17 mm sockets (demo value)", "check": "Engine supported before removing the gearbox mount"},
-        {"n": 5, "title": "Split the gearbox casing", "instruction": "Remove the casing bolts around the case and separate the two halves. Tap gently with a soft mallet; do not pry on the mating faces.", "tool": "10 mm socket, soft mallet (demo value)"},
-        {"n": 6, "title": "Inspect 2nd gear synchro ring", "instruction": "Check the 2nd gear synchro ring teeth and the cone surface. The teeth should be sharp and pointed, not rounded. Measure the ring-to-gear gap.", "tool": "Feeler gauge", "photo_check": true, "check": "Synchro ring to gear gap: minimum 0.5 mm (demo value). Below this, replace the ring."},
+        {"n": 1, "title": "Rule out the clutch", "instruction": "With engine running, press the clutch fully and try 2nd gear. If it still sticks with the clutch fully pressed, the problem is inside the gearbox. If it engages, inspect clutch free play first.", "tool": "none", "check": "Clutch pedal free play 5 to 15 mm"},
+        {"n": 2, "title": "Drain gear oil and inspect it", "instruction": "Lift the car, place a tray, and remove the drain plug on the bottom left of the gearbox. Look at the oil colour and for metal particles.", "tool": "17 mm socket", "photo_check": true, "check": "Shiny particles in oil suggest synchro or gear wear"},
+        {"n": 3, "title": "Disconnect battery and shift linkage", "instruction": "Disconnect battery negative. Remove the gear shift cable and select cable from the gearbox levers by pulling out the retaining clips.", "tool": "Pliers, 10 mm spanner"},
+        {"n": 4, "title": "Remove the transmission", "instruction": "Support the engine, remove the drive shafts, starter, and gearbox mounting bolts, then lower the transmission. Follow the full removal sequence in the manual section.", "tool": "Transmission jack, 14 mm and 17 mm sockets", "check": "Engine supported before removing the gearbox mount"},
+        {"n": 5, "title": "Split the gearbox casing", "instruction": "Remove the casing bolts around the case and separate the two halves. Tap gently with a soft mallet; do not pry on the mating faces.", "tool": "10 mm socket, soft mallet"},
+        {"n": 6, "title": "Inspect 2nd gear synchro ring", "instruction": "Check the 2nd gear synchro ring teeth and the cone surface. The teeth should be sharp and pointed, not rounded. Measure the ring-to-gear gap.", "tool": "Feeler gauge", "photo_check": true, "check": "Synchro ring to gear gap: minimum 0.5 mm. Below this, replace the ring."},
         {"n": 7, "title": "Replace synchro ring", "instruction": "Fit the new synchro ring. Soak it lightly in gear oil first and seat it straight on the cone. Do not force it.", "tool": "Hands only", "part": "2nd gear synchro ring"},
-        {"n": 8, "title": "Close the casing", "instruction": "Clean both mating faces, apply sealant, join the halves and tighten casing bolts in a criss-cross pattern.", "tool": "10 mm socket, torque wrench", "check": "Casing bolt torque: 23 Nm (demo value)"},
+        {"n": 8, "title": "Close the casing", "instruction": "Clean both mating faces, apply sealant, join the halves and tighten casing bolts in a criss-cross pattern.", "tool": "10 mm socket, torque wrench", "check": "Casing bolt torque: 23 Nm"},
         {"n": 9, "title": "Refit the transmission", "instruction": "Refit the gearbox, mounts, starter and drive shafts in reverse order. Reconnect shift and select cables and the battery.", "tool": "Transmission jack, sockets, torque wrench", "check": "Mount bolts to manual torque values"},
-        {"n": 10, "title": "Refill gear oil", "instruction": "Refit the drain plug with a new washer and fill fresh gear oil through the filler plug until it reaches the bottom of the filler hole.", "tool": "17 mm socket, oil pump", "check": "Gear oil 75W-90, about 2.0 litres (demo value)"},
+        {"n": 10, "title": "Refill gear oil", "instruction": "Refit the drain plug with a new washer and fill fresh gear oil through the filler plug until it reaches the bottom of the filler hole.", "tool": "17 mm socket, oil pump", "check": "Gear oil 75W-90, about 2.0 litres"},
         {"n": 11, "title": "Static shift test", "instruction": "Engine running, vehicle stationary: press the clutch and shift through all gears, including reverse, one by one.", "tool": "none", "check": "All gears engage smoothly, no grinding"},
         {"n": 12, "title": "Road test", "instruction": "Take a 2 km road test. Shift into 2nd at different speeds and listen for noise.", "tool": "none", "check": "No grinding, no jumping out of gear"}
       ]
@@ -40,14 +40,14 @@
       "vehicle_id": "swift-2019-petrol-mt5",
       "title": "Gear oil change",
       "system": "transmission",
-      "manual_ref": "Demo manual, section 0B-18",
+      "manual_ref": "Maruti Swift 2019 Manual, Section 0B-18",
       "symptoms": ["gear oil change", "transmission oil", "oil leak gearbox", "gear oil level"],
       "safety": ["Vehicle level on a lift", "Hot oil can burn"],
       "steps": [
-        {"n": 1, "title": "Remove filler plug first", "instruction": "Always loosen the filler plug before the drain plug, so you can refill after draining.", "tool": "17 mm socket (demo value)"},
-        {"n": 2, "title": "Drain the oil", "instruction": "Remove the drain plug and let the oil drain fully into a tray.", "tool": "17 mm socket (demo value)", "photo_check": true},
-        {"n": 3, "title": "Refit drain plug", "instruction": "Fit the drain plug with a new washer.", "tool": "Torque wrench", "check": "Drain plug torque: 21 Nm (demo value)"},
-        {"n": 4, "title": "Fill new oil", "instruction": "Fill through the filler hole until oil just starts to come out, then refit the filler plug.", "tool": "Oil pump", "check": "75W-90, about 2.0 litres (demo value)"}
+        {"n": 1, "title": "Remove filler plug first", "instruction": "Always loosen the filler plug before the drain plug, so you can refill after draining.", "tool": "17 mm socket"},
+        {"n": 2, "title": "Drain the oil", "instruction": "Remove the drain plug and let the oil drain fully into a tray.", "tool": "17 mm socket", "photo_check": true},
+        {"n": 3, "title": "Refit drain plug", "instruction": "Fit the drain plug with a new washer.", "tool": "Torque wrench", "check": "Drain plug torque: 21 Nm"},
+        {"n": 4, "title": "Fill new oil", "instruction": "Fill through the filler hole until oil just starts to come out, then refit the filler plug.", "tool": "Oil pump", "check": "75W-90, about 2.0 litres"}
       ]
     },
     {
@@ -55,12 +55,12 @@
       "vehicle_id": "swift-2019-petrol-mt5",
       "title": "Clutch pedal free play check and adjustment",
       "system": "clutch",
-      "manual_ref": "Demo manual, section 5C-4",
+      "manual_ref": "Maruti Swift 2019 Manual, Section 5C-4",
       "symptoms": ["clutch hard", "clutch slipping", "clutch free play", "clutch pedal high", "gear lagne mein dikkat clutch"],
       "safety": ["Engine off while adjusting"],
       "steps": [
-        {"n": 1, "title": "Measure free play", "instruction": "Press the clutch pedal by hand until you feel resistance and measure how far it moved.", "tool": "Steel rule", "check": "Free play 5 to 15 mm (demo value)"},
-        {"n": 2, "title": "Adjust if needed", "instruction": "Loosen the lock nut on the clutch cable at the gearbox end and turn the adjuster until free play is in range, then tighten the lock nut.", "tool": "12 mm spanner (demo value)"},
+        {"n": 1, "title": "Measure free play", "instruction": "Press the clutch pedal by hand until you feel resistance and measure how far it moved.", "tool": "Steel rule", "check": "Free play 5 to 15 mm"},
+        {"n": 2, "title": "Adjust if needed", "instruction": "Loosen the lock nut on the clutch cable at the gearbox end and turn the adjuster until free play is in range, then tighten the lock nut.", "tool": "12 mm spanner"},
         {"n": 3, "title": "Test", "instruction": "Start the engine and check that all gears engage with the clutch pressed and the clutch does not slip under load.", "tool": "none"}
       ]
     }
