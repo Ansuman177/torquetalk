@@ -183,19 +183,14 @@ async function start() {
   state.ws.onopen = () => { state.live = true; agentState(state.hasMic ? "🎧 Listening…" : "💬 Text mode (no mic)"); };
   state.ws.onclose = () => { state.live = false; setStatus("Offline"); stopAudio(); resetButtons(); };
   $("startBtn").textContent = "■ Stop"; $("startBtn").classList.add("stop"); $("startBtn").disabled = false;
-  $("photoBtn").disabled = false;
-  $("muteBtn").disabled = !state.hasMic;
-  $("muteBtn").textContent = state.hasMic ? "🎙 Mic on" : "🔇 No mic";
 }
 function stop() { state.ws && state.ws.close(); }
 function resetButtons() {
   $("startBtn").textContent = "▶ Start"; $("startBtn").classList.remove("stop"); $("startBtn").disabled = false;
-  $("photoBtn").disabled = true; $("muteBtn").disabled = true; $("muteBtn").textContent = "🎙 Mic on"; agentState("");
+  agentState("");
 }
 
 $("startBtn").onclick = () => (state.live ? stop() : start());
-$("muteBtn").onclick = () => { state.micOn = !state.micOn; $("muteBtn").textContent = state.micOn ? "🎙 Mic on" : "🔇 Muted"; };
-$("photoBtn").onclick = () => openCamera("Point the phone at the part");
 $("snapBtn").onclick = () => { clearInterval(state.camTimer); capture(); };
 $("camCancel").onclick = closeCamera;
 $("typeForm").onsubmit = (e) => {
