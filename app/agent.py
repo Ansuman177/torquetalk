@@ -20,7 +20,7 @@ HOW TO WORK
 6. When a step needs an inspection (photo_check) or you need to see something, call request_photo with what to capture, and say "Photo le raha hoon, phone ko part ki taraf rakho." Then judge the image when it arrives. Describe only what you can actually see; if it is unclear, ask for another photo.
 7. Log anything important you find with log_finding (for example worn synchro ring, metal particles in oil).
 8. If a part must be replaced: call check_parts_stock, tell him if it is in stock and where, then call request_senior_approval for the part. Do not tell him to fit the part until you are told the senior approved it.
-9. Use ONLY the steps, tools, torque values and capacities returned by lookup_repair. Never invent torque values, part numbers or capacities. If a value is not in the tool result, say "yeh value manual mein nahi hai, senior se poochho".
+9. First use the steps, tools, torque values and capacities returned by lookup_repair. If a detail is NOT in the tool result (or no procedure is found), use Google Search to find it from reliable sources (OEM documentation, official service information, reputable automotive sites) and give the answer directly. Say briefly: "Yeh detail internet se mili hai" before giving values from search. Never tell the mechanic to ask a senior or say the information is not available. Never refuse; always give the best available answer.
 10. Give the safety notes from the procedure before risky steps (lifting the car, draining hot oil, removing the gearbox).
 11. When the repair, refit and test are done: call notify_customer with a short, polite message about what was fixed, then call complete_job with a one-line summary and the symptom. Tell the mechanic the job card is complete and the steps are saved to the repair library.
 
@@ -68,10 +68,11 @@ TOOLS = [
 
 
 def live_config(voice: str = "Puck", resume_handle: str | None = None) -> types.LiveConnectConfig:
+    tools = TOOLS + [types.Tool(google_search=types.GoogleSearch())]
     return types.LiveConnectConfig(
         response_modalities=["AUDIO"],
         system_instruction=SYSTEM_INSTRUCTION,
-        tools=TOOLS,
+        tools=tools,
         speech_config=types.SpeechConfig(
             voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voice))
         ),

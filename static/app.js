@@ -1,7 +1,7 @@
 // TorqueTalk mechanic app: streams mic audio to the server, plays the agent's voice,
 // shows the current step and job card, and opens the camera hands-free when the agent asks.
 const $ = (id) => document.getElementById(id);
-const state = { ws: null, recCtx: null, playCtx: null, player: null, stream: null, micOn: true, live: false, lastRole: null, lastBubble: null, job: null, mode: null, camTimer: null };
+const state = { ws: null, recCtx: null, playCtx: null, player: null, stream: null, micOn: true, hasMic: false, live: false, lastRole: null, lastBubble: null, job: null, mode: null, camTimer: null };
 
 function setStatus(text, cls = "") { const s = $("status"); s.textContent = text; s.className = "pill " + cls; }
 function b64FromBuf(buf) { let s = ""; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
@@ -17,22 +17,30 @@ function to16k(i16, rate) {
 }
 
 async function startAudio() {
-  state.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
-  try { state.recCtx = new AudioContext({ sampleRate: 16000 }); } catch { state.recCtx = new AudioContext(); }
-  await state.recCtx.audioWorklet.addModule("/static/worklets.js");
-  const src = state.recCtx.createMediaStreamSource(state.stream);
-  const rec = new AudioWorkletNode(state.recCtx, "pcm-recorder");
-  rec.port.onmessage = (e) => {
-    if (!state.micOn || !state.live) return;
-    const pcm = to16k(new Int16Array(e.data), state.recCtx.sampleRate);
-    send({ type: "audio", data: b64FromBuf(pcm.buffer) });
-  };
-  src.connect(rec);
   state.playCtx = new AudioContext({ sampleRate: 24000 });
   await state.playCtx.audioWorklet.addModule("/static/worklets.js");
   state.player = new AudioWorkletNode(state.playCtx, "pcm-player");
-  state.player.port.onmessage = (e) => agentState(e.data === "playing" ? "🔊 TorqueTalk is speaking… (you can interrupt)" : "🎧 Listening…");
+  state.player.port.onmessage = (e) => agentState(e.data === "playing" ? "🔊 TorqueTalk is speaking… (you can interrupt)" : (state.hasMic ? "🎧 Listening…" : "💬 Text mode (no mic)"));
   state.player.connect(state.playCtx.destination);
+  state.hasMic = false;
+  try {
+    state.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    try { state.recCtx = new AudioContext({ sampleRate: 16000 }); } catch { state.recCtx = new AudioContext(); }
+    await state.recCtx.audioWorklet.addModule("/static/worklets.js");
+    const src = state.recCtx.createMediaStreamSource(state.stream);
+    const rec = new AudioWorkletNode(state.recCtx, "pcm-recorder");
+    rec.port.onmessage = (e) => {
+      if (!state.micOn || !state.live) return;
+      const pcm = to16k(new Int16Array(e.data), state.recCtx.sampleRate);
+      send({ type: "audio", data: b64FromBuf(pcm.buffer) });
+    };
+    src.connect(rec);
+    state.hasMic = true;
+  } catch (e) {
+    state.micOn = false;
+    addTranscript("agent", "ℹ Mic unavailable (" + e.message + "). You can still type below and hear TorqueTalk.");
+    state.lastRole = null;
+  }
 }
 
 function stopAudio() {
@@ -167,19 +175,22 @@ function onMessage(ev) {
 
 async function start() {
   $("startBtn").disabled = true;
-  try { await startAudio(); } catch (e) { alert("Microphone permission is needed: " + e.message); $("startBtn").disabled = false; return; }
+  state.micOn = true;
+  try { await startAudio(); } catch (e) { addTranscript("agent", "ℹ Audio disabled (" + e.message + "). Continuing in text mode."); state.lastRole = null; state.hasMic = false; state.micOn = false; }
   const proto = location.protocol === "https:" ? "wss" : "ws";
   state.ws = new WebSocket(`${proto}://${location.host}/ws`);
   state.ws.onmessage = onMessage;
-  state.ws.onopen = () => { state.live = true; agentState("🎧 Listening…"); };
+  state.ws.onopen = () => { state.live = true; agentState(state.hasMic ? "🎧 Listening…" : "💬 Text mode (no mic)"); };
   state.ws.onclose = () => { state.live = false; setStatus("Offline"); stopAudio(); resetButtons(); };
   $("startBtn").textContent = "■ Stop"; $("startBtn").classList.add("stop"); $("startBtn").disabled = false;
-  $("photoBtn").disabled = false; $("muteBtn").disabled = false;
+  $("photoBtn").disabled = false;
+  $("muteBtn").disabled = !state.hasMic;
+  $("muteBtn").textContent = state.hasMic ? "🎙 Mic on" : "🔇 No mic";
 }
 function stop() { state.ws && state.ws.close(); }
 function resetButtons() {
   $("startBtn").textContent = "▶ Start"; $("startBtn").classList.remove("stop"); $("startBtn").disabled = false;
-  $("photoBtn").disabled = true; $("muteBtn").disabled = true; agentState("");
+  $("photoBtn").disabled = true; $("muteBtn").disabled = true; $("muteBtn").textContent = "🎙 Mic on"; agentState("");
 }
 
 $("startBtn").onclick = () => (state.live ? stop() : start());

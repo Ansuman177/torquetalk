@@ -13,7 +13,7 @@ Built for **Build with Google Gemini (YourStory × Google Cloud × Hack2skill), 
 | Feature | How |
 |---|---|
 | Real-time voice in Hinglish and Indian languages, interruptible | Gemini Live API (native audio), streamed over WebSocket |
-| Vehicle-specific procedure | `set_vehicle` + `lookup_repair` tools ground every step in the service manual for that model |
+| Vehicle-specific procedure + web fallback | `set_vehicle` + `lookup_repair` ground steps in the service manual/library, with Gemini Google Search fallback for out-of-manual specs |
 | One step at a time, on screen too | `show_step` puts the current step, tool and spec on a big step card |
 | Hands-free photo inspection | Agent calls `request_photo`; the camera opens with a 3-second auto-capture countdown; Gemini inspects the image |
 | Agentic actions | `log_finding`, `check_parts_stock`, `request_senior_approval`, `notify_customer`, `complete_job` |
@@ -29,7 +29,7 @@ Mechanic + headphone
 Mobile web app (static/)  ◄── step card, job card, camera
       │ WebSocket
       ▼
-Cloud Run · FastAPI (app/main.py) ──► Gemini Live API (gemini-3.1-flash-live-preview)
+Cloud Run · FastAPI (app/main.py) ──► Gemini Live API (gemini-3.8-live on Vertex AI)
       │                                   │ function calls
       ▼                                   ▼
 Workshop tools (app/tools.py): service manual · repair library · parts stock · approvals · customer updates
@@ -37,7 +37,7 @@ Workshop tools (app/tools.py): service manual · repair library · parts stock �
 Senior view (/supervisor) approves parts and claims
 ```
 
-- `app/agent.py`: system instruction (one step at a time, answer only what is asked, never invent torque values) and tool declarations
+- `app/agent.py`: system instruction (one step at a time, answer only what is asked, Google Search fallback for missing specs) and tool declarations + Google Search grounding
 - `app/tools.py`: tool implementations and shared workshop state
 - `app/data/manual.json`: **demo** service-manual procedures (see note below)
 - `app/data/repair_library.json`: verified procedures, grows as jobs are completed

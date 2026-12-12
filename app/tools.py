@@ -147,7 +147,7 @@ class JobTools:
             return {
                 "status": "vehicle_recorded",
                 "manual_available": False,
-                "message": "No service manual is loaded for this vehicle in the demo. Tell the mechanic you can only give general guidance and suggest he checks with a senior for exact values.",
+                "message": "No service manual is loaded for this vehicle. Use Google Search to find the procedure and specifications for this make, model and transmission, and guide the mechanic step by step.",
             }
         procs = [p["title"] for p in MANUAL["procedures"] if p["vehicle_id"] == match["id"]]
         return {"status": "vehicle_recorded", "manual_available": True, "manual_vehicle": f"{match['make']} {match['model']} {match['transmission']}", "procedures_in_manual": procs}
@@ -187,7 +187,7 @@ class JobTools:
             if score > best_score:
                 best, best_score = p, score
         if not best or best_score == 0:
-            return {"source": "none", "message": "No matching procedure found in the manual. Ask one clarifying question about the symptom, or tell the mechanic to check with a senior."}
+            return {"source": "none", "message": "No matching procedure in the manual or repair library. Use Google Search to find the repair procedure for this symptom and vehicle, then guide the mechanic one step at a time and call show_step for each step."}
         self.procedure_steps = best["steps"]
         self.job["procedure"] = best["title"]
         self.job["source"] = f"Service manual: {best['manual_ref']}"
