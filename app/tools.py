@@ -16,13 +16,6 @@ from typing import Any, Callable
 
 DATA = Path(__file__).parent / "data"
 _lock = threading.Lock()
-
-
-def _load(name: str) -> dict:
-    return json.loads((DATA / name).read_text(encoding="utf-8"))
-
-
-MANUAL = _load("manual.json")
 LIBRARY_PATH = DATA / "repair_library.json"
 
 # Mock parts inventory (stands in for the workshop's DMS / inventory API).
@@ -135,31 +128,23 @@ class JobTools:
         veh = {"make": make, "model": model, "year": year, "fuel": fuel, "transmission": transmission}
         self.job["vehicle"] = veh
         self._log(f"Vehicle: {make} {model} {year or ''} {fuel or ''} {transmission}".replace("  ", " "))
-        match = None
-        for v in MANUAL["vehicles"]:
-            names = [_norm(v["model"])] + [_norm(a) for a in v["aliases"]]
-            if _norm(model) in names or any(n in _norm(f"{make} {model}") for n in names):
-                if _norm(v["transmission"]).split()[0] in _norm(transmission) or not transmission:
-                    match = v
-                    break
         self._jobcard()
-        if not match:
-            return {
-                "status": "vehicle_recorded",
-                "manual_available": False,
-                "message": "No service manual is loaded for this vehicle. Use Google Search to find the procedure and specifications for this make, model and transmission, and guide the mechanic step by step.",
-            }
-        procs = [p["title"] for p in MANUAL["procedures"] if p["vehicle_id"] == match["id"]]
-        return {"status": "vehicle_recorded", "manual_available": True, "manual_vehicle": f"{match['make']} {match['model']} {match['transmission']}", "procedures_in_manual": procs}
+        return {"status": "vehicle_recorded", "vehicle": veh}
 
     def lookup_repair(self, symptom: str, system: str | None = None) -> dict:
         veh = self.job.get("vehicle") or {}
         q = _words(f"{symptom} {system or ''}")
-        # 1) repair library first
         lib = load_library()
         best, best_score = None, 0
         for e in lib["entries"]:
-            if veh and _norm(veh.get("model", "")) not in _norm(e["vehicle"]):
+            if not veh:
+                continue
+            model_norm = _norm(veh.get("model", ""))
+            trans_norm = _norm(veh.get("transmission", ""))
+            ev_norm = _norm(e["vehicle"])
+            if not model_norm or model_norm not in ev_norm:
+                continue
+            if trans_norm and trans_norm.split()[0] not in ev_norm:
                 continue
             score = len(q & _words(" ".join(e["symptoms"]) + " " + e["issue"]))
             if score > best_score:
@@ -167,10 +152,9 @@ class JobTools:
         if best and best_score >= 2:
             self.procedure_steps = best["steps"]
             self.job["procedure"] = best["issue"]
-            self.job["source"] = f"Repair library (verified {best['times_verified']}x, last {best['last_verified']})"
+            self.job["source"] = f"Repair library (verified {best['times_verified']}x)"
             self._log(f"Procedure from repair library: {best['issue']}")
             self._jobcard()
-            self._ui({"type": "source", "source": "library", "label": self.job["source"]})
             return {
                 "source": "repair_library",
                 "issue": best["issue"],
@@ -180,29 +164,14 @@ class JobTools:
                 "steps": best["steps"],
                 "instruction": "This is a verified procedure from this workshop's own repair library. Guide the mechanic through these steps one at a time.",
             }
-        # 2) service manual
-        best, best_score = None, 0
-        for p in MANUAL["procedures"]:
-            score = len(q & _words(" ".join(p["symptoms"]) + " " + p["title"] + " " + p["system"]))
-            if score > best_score:
-                best, best_score = p, score
-        if not best or best_score == 0:
-            return {"source": "none", "message": "No matching procedure in the manual or repair library. Use Google Search to find the repair procedure for this symptom and vehicle, then guide the mechanic one step at a time and call show_step for each step."}
-        self.procedure_steps = best["steps"]
-        self.job["procedure"] = best["title"]
-        self.job["source"] = f"Service manual: {best['manual_ref']}"
-        self._log(f"Procedure from service manual: {best['title']} ({best['manual_ref']})")
+        self.procedure_steps = []
+        self.job["procedure"] = symptom
+        self.job["source"] = None
+        self._log(f"Diagnosing issue: {symptom}")
         self._jobcard()
-        self._ui({"type": "source", "source": "manual", "label": self.job["source"]})
         return {
-            "source": "service_manual",
-            "procedure_id": best["id"],
-            "title": best["title"],
-            "manual_ref": best["manual_ref"],
-            "safety": best["safety"],
-            "total_steps": len(best["steps"]),
-            "steps": best["steps"],
-            "instruction": "Use ONLY these steps and values. Give one step at a time and wait for the mechanic to confirm.",
+            "source": "llm",
+            "instruction": "Diagnose and guide the mechanic using your automotive knowledge and Google Search (if model-specific specs are needed) based on the vehicle and symptom details. If the details provided are not sufficient to give an accurate step, ask 1-2 specific clarifying questions first; otherwise guide one step at a time and call show_step before each step.",
         }
 
     def show_step(self, step_number: int, title: str, tool: str | None = None, check: str | None = None) -> dict:

@@ -27,7 +27,7 @@
           ${a.status === "pending" ? `<span><button onclick="decide('${j.id}','${a.id}',true)">Approve</button> <button style="background:#ff6b6b;color:#fff" onclick="decide('${j.id}','${a.id}',false)">Reject</button></span>` : ""}</div>`).join("");
         const finds = j.findings.map((f) => `<li class="sev-${f.severity}">${esc(f.text)}</li>`).join("");
         return `<div class="card"><b>#${j.id}</b> <span class="badge ${j.status}">${j.status}</span><br>${esc(v)}
-          <div class="jobsec"><h4>Procedure</h4>${esc(j.procedure || "–")}<br><small class="log">${esc(j.source || "")}</small></div>
+          <div class="jobsec"><h4>Procedure</h4>${esc(j.procedure || "–")}</div>
           <div class="jobsec"><h4>Current</h4>${cur}</div>
           ${finds ? `<div class="jobsec"><h4>Findings</h4><ul>${finds}</ul></div>` : ""}
           ${appr ? `<div class="jobsec"><h4>Approvals</h4>${appr}</div>` : ""}</div>`;

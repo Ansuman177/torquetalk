@@ -101,19 +101,13 @@ function renderJob(job) {
     <div class="appr"><span>${esc(a.item)}<br><small class="st-${a.status}">${a.status}${a.by ? " by " + esc(a.by) : ""}</small></span>
     ${a.status === "pending" ? `<button data-appr="${a.id}">Approve</button>` : ""}</div>`).join("") : "";
   $("jobBody").innerHTML =
-    sec("Procedure", job.procedure ? `${esc(job.procedure)}<br><small class="log">${esc(job.source || "")}</small>` : "") +
+    sec("Procedure", job.procedure ? esc(job.procedure) : "") +
     sec("Steps done", list(job.steps_done, (s) => `<li>${s.n}. ${esc(s.title)} <small class="log">${s.at}</small></li>`)) +
     sec("Findings", list(job.findings, (f) => `<li class="sev-${f.severity}">${esc(f.text)}</li>`)) +
     sec("Approvals (senior)", appr) +
     sec("Customer updates", list(job.messages, (m) => `<li>${esc(m.text)}</li>`)) +
     sec("Activity log", list(job.log.slice(-8), (l) => `<li class="log">${esc(l)}</li>`));
   document.querySelectorAll("[data-appr]").forEach((b) => b.onclick = () => send({ type: "approve", approval_id: b.dataset.appr, approved: true }));
-}
-
-function renderSource(ev) {
-  const s = $("source"); s.hidden = false;
-  s.className = "source " + ev.source;
-  s.textContent = ev.source === "library" ? "★ " + ev.label : "📘 " + ev.label;
 }
 
 // ---- camera: hands-free capture with countdown ----
@@ -165,7 +159,6 @@ function onMessage(ev) {
     case "turn_complete": state.lastRole = null; break;
     case "tool": toolChip(m.name); break;
     case "step": renderStep(m.step); break;
-    case "source": renderSource(m); break;
     case "jobcard": renderJob(m.job); break;
     case "camera": openCamera(m.prompt); break;
     case "completed": $("stepNo").textContent = "Job complete"; $("stepTitle").textContent = m.saved_to_library ? "Saved to the repair library ★" : "Job card closed"; break;
