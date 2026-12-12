@@ -4,7 +4,7 @@
 
 **Live demo:** https://torquetalk-294681331166.asia-south1.run.app (health check: [`/health`](https://torquetalk-294681331166.asia-south1.run.app/health))
 
-TorqueTalk is a real-time voice agent that guides workshop mechanics through repairs, hands-free and in their own language. The mechanic wears a headphone, says the car's make, model and transmission, describes the problem in Hindi, Kannada, Tamil or a Hindi-English mix, and TorqueTalk guides him one step at a time, from opening the part through refitting and testing.
+TorqueTalk is a real-time voice agent that guides workshop mechanics through repairs, hands-free and in their own language. The mechanic wears a headphone, says the car's make, model and transmission, describes the problem in Hindi, English, Kannada, Tamil, Telugu, Malayalam, Bengali, Gujarati, Punjabi, Marathi, or a regional-English mix, and TorqueTalk guides him one step at a time, from opening the part through refitting and testing.
 
 Built for **Build with Google Gemini (YourStory × Google Cloud × Hack2skill), PS 02: Voice-Driven Agentic Workflow Automation.**
 
