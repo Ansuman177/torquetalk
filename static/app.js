@@ -20,7 +20,7 @@ async function startAudio() {
   state.playCtx = new AudioContext({ sampleRate: 24000 });
   await state.playCtx.audioWorklet.addModule("/static/worklets.js");
   state.player = new AudioWorkletNode(state.playCtx, "pcm-player");
-  state.player.port.onmessage = (e) => agentState(e.data === "playing" ? "🔊 TorqueTalk is speaking… (you can interrupt)" : (state.hasMic ? "🎧 Listening…" : "💬 Text mode (no mic)"));
+  state.player.port.onmessage = (e) => agentState(e.data === "playing" ? "TorqueTalk is speaking… (you can interrupt)" : (state.hasMic ? "Listening…" : "Text mode (no mic)"));
   state.player.connect(state.playCtx.destination);
   state.hasMic = false;
   try {
@@ -38,7 +38,7 @@ async function startAudio() {
     state.hasMic = true;
   } catch (e) {
     state.micOn = false;
-    addTranscript("agent", "ℹ Mic unavailable (" + e.message + "). You can still type below and hear TorqueTalk.", true);
+    addTranscript("agent", "Mic unavailable (" + e.message + "). You can still type below and hear TorqueTalk.");
     state.lastRole = null;
   }
 }
@@ -50,20 +50,18 @@ function stopAudio() {
   state.stream = state.recCtx = state.playCtx = state.player = null;
 }
 
-function agentState(text, tools) {
-  const el = $("agentState");
-  el.textContent = text || "";
+function agentState(text) {
+  $("agentState").textContent = text || "";
 }
 function toolChip(name) {
-  const labels = { set_vehicle: "Vehicle saved", lookup_repair: "Looking up procedure", show_step: "Step on screen", request_photo: "Opening camera", log_finding: "Finding logged", check_parts_stock: "Checking stock", request_senior_approval: "Asking senior", notify_customer: "Customer notified", complete_job: "Job completed" };
+  const labels = { set_vehicle: "Vehicle saved", lookup_repair: "Checking library", show_step: "Step on screen", request_photo: "Opening camera", log_finding: "Finding logged", check_parts_stock: "Checking stock", request_senior_approval: "Asking senior", notify_customer: "Customer notified", complete_job: "Job completed" };
   const el = $("agentState");
   const c = document.createElement("span"); c.className = "tool"; c.textContent = "⚙ " + (labels[name] || name);
   el.appendChild(c);
   setTimeout(() => c.remove(), 6000);
 }
 
-function addTranscript(role, text, isNotice = false) {
-  if (!isNotice && $("tryChips")) $("tryChips").hidden = true;
+function addTranscript(role, text) {
   const box = $("transcript");
   if (state.lastRole === role && state.lastBubble) {
     state.lastBubble.querySelector(".t").textContent += text;
@@ -78,8 +76,11 @@ function addTranscript(role, text, isNotice = false) {
 }
 
 function renderStep(s) {
-  $("stepCard").classList.add("active");
-  if ($("stepHint")) $("stepHint").hidden = true;
+  const card = $("stepCard");
+  card.classList.add("active");
+  card.classList.remove("anim");
+  void card.offsetWidth;
+  card.classList.add("anim");
   $("stepNo").textContent = s.total ? `Step ${s.n} of ${s.total}` : `Step ${s.n}`;
   $("stepTitle").textContent = s.title;
   $("stepTool").textContent = s.tool || "–";
@@ -158,7 +159,7 @@ function onMessage(ev) {
   switch (m.type) {
     case "hello":
       state.mode = m.mode; renderJob(m.job);
-      setStatus(m.mode === "demo" ? "Demo mode (no Gemini key)" : "Connecting…", m.mode === "demo" ? "demo" : "");
+      setStatus(m.mode === "demo" ? "Demo mode" : "Connecting…", m.mode === "demo" ? "demo" : "");
       if (m.mode === "demo") { state.ready = true; flushPendingTexts(); }
       break;
     case "status":
@@ -173,7 +174,7 @@ function onMessage(ev) {
     case "step": renderStep(m.step); break;
     case "jobcard": renderJob(m.job); break;
     case "camera": openCamera(m.prompt); break;
-    case "completed": if ($("stepHint")) $("stepHint").hidden = true; $("stepNo").textContent = "Job complete"; $("stepTitle").textContent = m.saved_to_library ? "Saved to the repair library ★" : "Job card closed"; break;
+    case "completed": $("stepNo").textContent = "Job complete"; $("stepTitle").textContent = m.saved_to_library ? "Saved to the repair library ★" : "Job card closed"; break;
     case "error": setStatus("Error"); addTranscript("agent", "⚠ " + m.message); state.lastRole = null; break;
   }
 }
@@ -183,17 +184,25 @@ async function start() {
   $("startBtn").disabled = true;
   state.micOn = true;
   state.ready = false;
-  try { await startAudio(); } catch (e) { addTranscript("agent", "ℹ Audio disabled (" + e.message + "). Continuing in text mode.", true); state.lastRole = null; state.hasMic = false; state.micOn = false; }
+  try { await startAudio(); } catch (e) { addTranscript("agent", "Audio disabled (" + e.message + "). Continuing in text mode."); state.lastRole = null; state.hasMic = false; state.micOn = false; }
   const proto = location.protocol === "https:" ? "wss" : "ws";
   state.ws = new WebSocket(`${proto}://${location.host}/ws`);
   state.ws.onmessage = onMessage;
-  state.ws.onopen = () => { state.live = true; agentState(state.hasMic ? "🎧 Listening…" : "💬 Text mode (no mic)"); };
+  state.ws.onopen = () => {
+    state.live = true;
+    agentState(state.hasMic ? "Listening…" : "Text mode (no mic)");
+    if (state.hasMic) $("startBtn").classList.add("mic-active");
+  };
   state.ws.onclose = () => { state.live = false; state.ready = false; state.ws = null; state.pendingTexts = []; setStatus("Offline"); stopAudio(); resetButtons(); };
-  $("startBtn").textContent = "■ Stop"; $("startBtn").classList.add("stop"); $("startBtn").disabled = false;
+  $("startLabel").textContent = "■ Stop";
+  $("startBtn").classList.add("stop");
+  $("startBtn").disabled = false;
 }
 function stop() { state.ws && state.ws.close(); }
 function resetButtons() {
-  $("startBtn").textContent = "▶ Start"; $("startBtn").classList.remove("stop"); $("startBtn").disabled = false;
+  $("startLabel").textContent = "▶ Start";
+  $("startBtn").classList.remove("stop", "mic-active");
+  $("startBtn").disabled = false;
   agentState("");
 }
 
@@ -217,31 +226,19 @@ $("typeForm").onsubmit = (e) => {
   e.preventDefault();
   submitText();
 };
-document.querySelectorAll(".try-chip").forEach((chip) => {
-  chip.onclick = () => {
-    $("typeInput").value = chip.dataset.prompt || chip.textContent;
-    submitText();
-  };
-});
 
-// ---- welcome / help modal ----
+// ---- About modal (opens on every launch) ----
 function openIntro() {
   $("introModal").hidden = false;
-  $("introStart").focus();
+  $("introClose").focus();
 }
 function closeIntro() {
   $("introModal").hidden = true;
-  try { localStorage.setItem("tt_seen_intro", "1"); } catch {}
 }
-$("helpBtn").onclick = openIntro;
-$("introStart").onclick = closeIntro;
+$("aboutBtn").onclick = openIntro;
 $("introClose").onclick = closeIntro;
 $("introModal").onclick = (e) => { if (e.target === $("introModal")) closeIntro(); };
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("introModal").hidden) closeIntro();
 });
-try {
-  if (!localStorage.getItem("tt_seen_intro")) openIntro();
-} catch {
-  openIntro();
-}
+openIntro();
