@@ -32,19 +32,34 @@ app = FastAPI(title="TorqueTalk")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
+def _page(name: str) -> FileResponse:
+    return FileResponse(
+        STATIC / name,
+        headers={"Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache"},
+    )
+
+
+@app.middleware("http")
+async def _static_no_cache(request, call_next):
+    resp = await call_next(request)
+    if request.url.path.startswith("/static/"):
+        resp.headers["Cache-Control"] = "no-cache, must-revalidate"
+    return resp
+
+
 @app.get("/")
 async def index():
-    return FileResponse(STATIC / "index.html")
+    return _page("index.html")
 
 
 @app.get("/supervisor")
 async def supervisor():
-    return FileResponse(STATIC / "supervisor.html")
+    return _page("supervisor.html")
 
 
 @app.get("/library")
 async def library_page():
-    return FileResponse(STATIC / "library.html")
+    return _page("library.html")
 
 
 @app.get("/health")

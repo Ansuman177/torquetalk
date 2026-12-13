@@ -3,7 +3,7 @@
 const $ = (id) => document.getElementById(id);
 const state = { ws: null, recCtx: null, playCtx: null, player: null, stream: null, micOn: true, hasMic: false, live: false, ready: false, pendingTexts: [], lastRole: null, lastBubble: null, job: null, mode: null, camTimer: null };
 
-function setStatus(text, cls = "") { const s = $("status"); s.textContent = text; s.className = "pill " + cls; }
+function setStatus(text, cls = "") { const s = $("status"); s.textContent = text; s.className = "pill " + cls; s.hidden = !text; }
 function b64FromBuf(buf) { let s = ""; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
 function bufFromB64(b64) { const s = atob(b64); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b.buffer; }
 function send(obj) { if (state.ws && state.ws.readyState === 1) state.ws.send(JSON.stringify(obj)); }
@@ -193,7 +193,7 @@ async function start() {
     agentState(state.hasMic ? "Listening…" : "Text mode (no mic)");
     if (state.hasMic) $("startBtn").classList.add("mic-active");
   };
-  state.ws.onclose = () => { state.live = false; state.ready = false; state.ws = null; state.pendingTexts = []; setStatus("Offline"); stopAudio(); resetButtons(); };
+  state.ws.onclose = () => { state.live = false; state.ready = false; state.ws = null; state.pendingTexts = []; setStatus(""); stopAudio(); resetButtons(); };
   $("startLabel").textContent = "■ Stop";
   $("startBtn").classList.add("stop");
   $("startBtn").disabled = false;
