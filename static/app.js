@@ -1,7 +1,7 @@
 // TorqueTalk mechanic app: streams mic audio to the server, plays the agent's voice,
 // shows the current step and job card, and opens the camera hands-free when the agent asks.
 const $ = (id) => document.getElementById(id);
-const state = { ws: null, recCtx: null, playCtx: null, player: null, stream: null, micOn: true, hasMic: false, live: false, lastRole: null, lastBubble: null, job: null, mode: null, camTimer: null };
+const state = { ws: null, recCtx: null, playCtx: null, player: null, stream: null, micOn: true, hasMic: false, live: false, ready: false, pendingTexts: [], lastRole: null, lastBubble: null, job: null, mode: null, camTimer: null };
 
 function setStatus(text, cls = "") { const s = $("status"); s.textContent = text; s.className = "pill " + cls; }
 function b64FromBuf(buf) { let s = ""; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
@@ -38,7 +38,7 @@ async function startAudio() {
     state.hasMic = true;
   } catch (e) {
     state.micOn = false;
-    addTranscript("agent", "ℹ Mic unavailable (" + e.message + "). You can still type below and hear TorqueTalk.");
+    addTranscript("agent", "ℹ Mic unavailable (" + e.message + "). You can still type below and hear TorqueTalk.", true);
     state.lastRole = null;
   }
 }
@@ -62,7 +62,8 @@ function toolChip(name) {
   setTimeout(() => c.remove(), 6000);
 }
 
-function addTranscript(role, text) {
+function addTranscript(role, text, isNotice = false) {
+  if (!isNotice && $("tryChips")) $("tryChips").hidden = true;
   const box = $("transcript");
   if (state.lastRole === role && state.lastBubble) {
     state.lastBubble.querySelector(".t").textContent += text;
@@ -78,6 +79,7 @@ function addTranscript(role, text) {
 
 function renderStep(s) {
   $("stepCard").classList.add("active");
+  if ($("stepHint")) $("stepHint").hidden = true;
   $("stepNo").textContent = s.total ? `Step ${s.n} of ${s.total}` : `Step ${s.n}`;
   $("stepTitle").textContent = s.title;
   $("stepTool").textContent = s.tool || "–";
@@ -142,16 +144,26 @@ function capture() {
 }
 
 // ---- connection ----
+function flushPendingTexts() {
+  if (!state.ready || !state.pendingTexts.length) return;
+  while (state.pendingTexts.length) {
+    const t = state.pendingTexts.shift();
+    send({ type: "text", text: t });
+    if (state.mode !== "demo") { addTranscript("user", t); state.lastRole = null; }
+  }
+}
+
 function onMessage(ev) {
   const m = JSON.parse(ev.data);
   switch (m.type) {
     case "hello":
       state.mode = m.mode; renderJob(m.job);
       setStatus(m.mode === "demo" ? "Demo mode (no Gemini key)" : "Connecting…", m.mode === "demo" ? "demo" : "");
+      if (m.mode === "demo") { state.ready = true; flushPendingTexts(); }
       break;
     case "status":
-      if (m.status === "connected") setStatus("Live · Gemini", "live");
-      else setStatus("Reconnecting…");
+      if (m.status === "connected") { setStatus("Live · Gemini", "live"); state.ready = true; flushPendingTexts(); }
+      else { setStatus("Reconnecting…"); state.ready = false; }
       break;
     case "audio": state.player && state.player.port.postMessage(bufFromB64(m.data), []); break;
     case "interrupted": state.player && state.player.port.postMessage("clear"); state.lastRole = null; break;
@@ -161,20 +173,22 @@ function onMessage(ev) {
     case "step": renderStep(m.step); break;
     case "jobcard": renderJob(m.job); break;
     case "camera": openCamera(m.prompt); break;
-    case "completed": $("stepNo").textContent = "Job complete"; $("stepTitle").textContent = m.saved_to_library ? "Saved to the repair library ★" : "Job card closed"; break;
+    case "completed": if ($("stepHint")) $("stepHint").hidden = true; $("stepNo").textContent = "Job complete"; $("stepTitle").textContent = m.saved_to_library ? "Saved to the repair library ★" : "Job card closed"; break;
     case "error": setStatus("Error"); addTranscript("agent", "⚠ " + m.message); state.lastRole = null; break;
   }
 }
 
 async function start() {
+  if (state.ws) return;
   $("startBtn").disabled = true;
   state.micOn = true;
-  try { await startAudio(); } catch (e) { addTranscript("agent", "ℹ Audio disabled (" + e.message + "). Continuing in text mode."); state.lastRole = null; state.hasMic = false; state.micOn = false; }
+  state.ready = false;
+  try { await startAudio(); } catch (e) { addTranscript("agent", "ℹ Audio disabled (" + e.message + "). Continuing in text mode.", true); state.lastRole = null; state.hasMic = false; state.micOn = false; }
   const proto = location.protocol === "https:" ? "wss" : "ws";
   state.ws = new WebSocket(`${proto}://${location.host}/ws`);
   state.ws.onmessage = onMessage;
   state.ws.onopen = () => { state.live = true; agentState(state.hasMic ? "🎧 Listening…" : "💬 Text mode (no mic)"); };
-  state.ws.onclose = () => { state.live = false; setStatus("Offline"); stopAudio(); resetButtons(); };
+  state.ws.onclose = () => { state.live = false; state.ready = false; state.ws = null; state.pendingTexts = []; setStatus("Offline"); stopAudio(); resetButtons(); };
   $("startBtn").textContent = "■ Stop"; $("startBtn").classList.add("stop"); $("startBtn").disabled = false;
 }
 function stop() { state.ws && state.ws.close(); }
@@ -183,14 +197,51 @@ function resetButtons() {
   agentState("");
 }
 
+function submitText() {
+  const t = $("typeInput").value.trim();
+  if (!t) return;
+  $("typeInput").value = "";
+  if (state.live && state.ready) {
+    send({ type: "text", text: t });
+    if (state.mode !== "demo") { addTranscript("user", t); state.lastRole = null; }
+  } else {
+    state.pendingTexts.push(t);
+    if (!state.ws) start();
+  }
+}
+
 $("startBtn").onclick = () => (state.live ? stop() : start());
 $("snapBtn").onclick = () => { clearInterval(state.camTimer); capture(); };
 $("camCancel").onclick = closeCamera;
 $("typeForm").onsubmit = (e) => {
   e.preventDefault();
-  const t = $("typeInput").value.trim(); if (!t) return;
-  if (!state.live) { alert("Tap Start first"); return; }
-  send({ type: "text", text: t });
-  if (state.mode !== "demo") { addTranscript("user", t); state.lastRole = null; }
-  $("typeInput").value = "";
+  submitText();
 };
+document.querySelectorAll(".try-chip").forEach((chip) => {
+  chip.onclick = () => {
+    $("typeInput").value = chip.dataset.prompt || chip.textContent;
+    submitText();
+  };
+});
+
+// ---- welcome / help modal ----
+function openIntro() {
+  $("introModal").hidden = false;
+  $("introStart").focus();
+}
+function closeIntro() {
+  $("introModal").hidden = true;
+  try { localStorage.setItem("tt_seen_intro", "1"); } catch {}
+}
+$("helpBtn").onclick = openIntro;
+$("introStart").onclick = closeIntro;
+$("introClose").onclick = closeIntro;
+$("introModal").onclick = (e) => { if (e.target === $("introModal")) closeIntro(); };
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("introModal").hidden) closeIntro();
+});
+try {
+  if (!localStorage.getItem("tt_seen_intro")) openIntro();
+} catch {
+  openIntro();
+}

@@ -8,6 +8,9 @@ html { background: #0f1729; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 main { max-width: 640px; margin: 0 auto; padding: 12px 14px 40px; }
 .top { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #0b1222; border-bottom: 1px solid var(--line); }
+.top-right { display: flex; align-items: center; gap: 8px; }
+.help-btn { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--card2); color: var(--text); font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; }
+.help-btn:hover { border-color: #f5a623; color: #f5a623; }
 .brand { font-weight: 700; font-size: 20px; letter-spacing: .3px; }
 .logo { color: var(--amber); }
 .pill { font-size: 13px; padding: 4px 10px; border-radius: 99px; background: var(--card2); color: var(--muted); }
@@ -23,6 +26,7 @@ main { max-width: 640px; margin: 0 auto; padding: 12px 14px 40px; }
 .step-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .step-no { color: var(--amber); font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: .8px; }
 .step-title { font-size: 26px; font-weight: 700; margin: 6px 0 10px; line-height: 1.2; }
+.step-hint { font-size: 13px; color: var(--muted); margin: -4px 0 10px; }
 .step-meta { display: grid; gap: 4px; font-size: 16px; }
 .k { display: inline-block; min-width: 54px; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .6px; }
 .controls { display: flex; gap: 10px; }
@@ -41,6 +45,9 @@ button.mid { flex: 1; }
 .msg .who { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
 .typebox { display: flex; gap: 8px; }
 .typebox input { flex: 1; font: inherit; font-size: 15px; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.try-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.try-chip { font-size: 13px; padding: 6px 11px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); color: var(--muted); text-align: left; }
+.try-chip:hover { border-color: #f5a623; color: var(--text); }
 .jobcard summary { font-weight: 700; cursor: pointer; }
 .badge { font-size: 12px; padding: 2px 8px; border-radius: 8px; background: var(--card2); color: var(--muted); margin-left: 6px; }
 .badge.completed { background: rgba(60,207,127,.15); color: var(--green); }
@@ -65,3 +72,24 @@ button.mid { flex: 1; }
 .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 h1 { font-size: 22px; margin: 16px 0 4px; } .sub { color: var(--muted); margin: 0 0 12px; font-size: 15px; }
 .lib-steps { font-size: 14px; color: var(--muted); padding-left: 18px; }
+/* welcome modal */
+.modal-backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, .74); display: flex; align-items: center; justify-content: center; padding: 12px; }
+.modal-card { position: relative; width: 100%; max-width: 560px; max-height: calc(100dvh - 24px); overflow-y: auto; background: #0f1729; border: 1px solid var(--line); border-radius: 18px; padding: 20px 18px 18px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+.modal-close { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; padding: 0; border-radius: 50%; background: var(--card); color: var(--muted); font-size: 15px; display: inline-flex; align-items: center; justify-content: center; }
+.modal-close:hover { color: var(--text); }
+.modal-title { margin: 0 36px 8px 0; font-size: 20px; font-weight: 800; color: var(--text); line-height: 1.25; }
+.modal-sub { margin: 0 0 14px; font-size: 14px; color: var(--muted); line-height: 1.45; }
+.modal-sec { margin: 14px 0; }
+.modal-sec h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .9px; color: #f5a623; }
+.modal-steps { list-style: decimal; margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 14px; color: var(--text); line-height: 1.4; }
+.modal-steps li::marker { color: #f5a623; font-weight: 700; }
+.ms-ico { margin-right: 6px; }
+.modal-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.m-chip { font-size: 12px; padding: 4px 10px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); color: var(--text); }
+.modal-langs { margin: 12px 0 6px; font-size: 13px; color: var(--text); line-height: 1.4; }
+.modal-note { margin: 0 0 16px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.modal-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.modal-cta { background: #f5a623; color: #1b1300; font-weight: 800; font-size: 16px; padding: 11px 22px; border-radius: 12px; }
+.modal-links { display: flex; gap: 14px; font-size: 14px; }
+.modal-links a { color: var(--blue); text-decoration: none; }
+.modal-links a:hover { text-decoration: underline; }

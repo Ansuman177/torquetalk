@@ -10,7 +10,10 @@
 <body>
   <header class="top">
     <div class="brand"><span class="logo">⚙</span> TorqueTalk</div>
-    <div class="pill" id="status">Offline</div>
+    <div class="top-right">
+      <div class="pill" id="status">Offline</div>
+      <button id="helpBtn" class="help-btn" type="button" aria-label="How to use TorqueTalk">?</button>
+    </div>
   </header>
 
   <main>
@@ -28,7 +31,8 @@
       <div class="step-top">
         <span class="step-no" id="stepNo">Ready</span>
       </div>
-      <div class="step-title" id="stepTitle">Tap Start, put on your headphone and talk.</div>
+      <div class="step-title" id="stepTitle">Tap Start and tell me the vehicle and the problem.</div>
+      <div class="step-hint" id="stepHint">Put on your headphones in a noisy workshop.</div>
       <div class="step-meta">
         <div><span class="k">Tool</span> <span id="stepTool">–</span></div>
         <div><span class="k">Check</span> <span id="stepCheck">–</span></div>
@@ -45,8 +49,14 @@
 
     <form class="typebox" id="typeForm" autocomplete="off">
       <input id="typeInput" placeholder="Or type here (e.g. Swift 2019 petrol manual, 2nd gear atak raha hai)">
-      <button>Send</button>
+      <button type="submit">Send</button>
     </form>
+
+    <div class="try-chips" id="tryChips" aria-label="Example prompts">
+      <button type="button" class="try-chip" data-prompt="Swift 2019 petrol manual, 2nd gear atak raha hai">Swift 2019 petrol manual, 2nd gear atak raha hai</button>
+      <button type="button" class="try-chip" data-prompt="Gear oil change karna hai">Gear oil change karna hai</button>
+      <button type="button" class="try-chip" data-prompt="Clutch free play check karo">Clutch free play check karo</button>
+    </div>
 
     <details class="card jobcard" id="jobDetails" open>
       <summary>Job card <span id="jobId"></span> <span class="badge" id="jobStatus"></span></summary>
@@ -69,6 +79,48 @@
     </div>
   </div>
   <canvas id="canvas" hidden></canvas>
+
+  <div class="modal-backdrop" id="introModal" role="dialog" aria-modal="true" aria-labelledby="introTitle" hidden>
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="introClose" aria-label="Close">✕</button>
+      <h2 class="modal-title" id="introTitle">⚙ TorqueTalk — your hands-free repair buddy</h2>
+      <p class="modal-sub">A voice assistant that guides workshop mechanics through car repairs step by step, in their own language, while their hands are busy.</p>
+
+      <div class="modal-sec">
+        <h3>How to use</h3>
+        <ol class="modal-steps">
+          <li><span class="ms-ico" aria-hidden="true">🎙</span><span>Tap Start and allow the microphone (headphones recommended in a noisy workshop).</span></li>
+          <li><span class="ms-ico" aria-hidden="true">🚗</span><span>Say the vehicle: make, model, year, fuel, transmission — e.g. "Swift 2019 petrol manual".</span></li>
+          <li><span class="ms-ico" aria-hidden="true">🗣</span><span>Describe the problem in any language — e.g. "2nd gear mein atak raha hai".</span></li>
+          <li><span class="ms-ico" aria-hidden="true">🔧</span><span>Follow one step at a time. Say "done" / "ho gaya" for the next step, or interrupt any time to ask a question. When asked, point the camera at the part for a photo check.</span></li>
+        </ol>
+      </div>
+
+      <div class="modal-sec">
+        <h3>What it does</h3>
+        <div class="modal-chips">
+          <span class="m-chip">Step-by-step guidance</span>
+          <span class="m-chip">Photo inspection</span>
+          <span class="m-chip">Parts stock check</span>
+          <span class="m-chip">Senior approval</span>
+          <span class="m-chip">Customer update</span>
+          <span class="m-chip">Job card</span>
+          <span class="m-chip">Repair library</span>
+        </div>
+      </div>
+
+      <p class="modal-langs">Languages: English, Hindi, Hinglish, Kannada, Tamil, Telugu, Malayalam, Bengali, Gujarati, Punjabi, Marathi.</p>
+      <p class="modal-note">Demo data: Maruti Swift 2019 procedures with sample values — always check the official service manual.</p>
+
+      <div class="modal-footer">
+        <button type="button" class="modal-cta" id="introStart">Get started</button>
+        <div class="modal-links">
+          <a href="/supervisor" target="_blank">Senior view</a>
+          <a href="/library" target="_blank">Repair library</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="/static/app.js"></script>
 </body>
